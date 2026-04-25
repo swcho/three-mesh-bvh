@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "question": "`ParallelMeshBVHWorker` 사용 시 필요한 브라우저 요구사항은?",
+      "answer": "`SharedArrayBuffer`를 사용하므로 cross-origin isolation이 필요하며, 서버에서 COOP(Cross-Origin-Opener-Policy)와 COEP(Cross-Origin-Embedder-Policy) 헤더를 설정해야 한다."
+    },
+    {
+      "question": "BVH 생성 기본 옵션(DEFAULT_OPTIONS)의 주요 설정값은?",
+      "answer": "`strategy: CENTER`(분할 전략), `maxDepth: 40`(최대 트리 깊이), `maxLeafSize: 10`(리프 노드 최대 프리미티브 수), `indirect: false`(간접 인덱싱 여부), `setBoundingBox: true`(바운딩 박스 자동 설정)이 기본값이다."
+    },
+    {
+      "question": "three-mesh-bvh에서 Monkey Patching은 어떻게 사용되는가?",
+      "answer": "`Mesh.prototype.raycast`를 라이브러리의 BVH 기반 레이캐스트 함수로 교체하는 방식으로 Three.js에 통합된다. 이를 통해 기존 Three.js 코드에서 별도 수정 없이 BVH 가속 레이캐스팅을 사용할 수 있다."
+    },
+    {
+      "question": "라이브러리의 전역 상태 관리 방식은?",
+      "answer": "전역 상태가 없는 무상태(stateless) 설계로, BVH 인스턴스가 모든 데이터를 소유한다. `/* @__PURE__ */`로 선언된 모듈 수준 임시 변수(`_tempBox`, `_ray` 등)는 GC 부담 최소화를 위한 재사용 객체이며 외부에서 접근할 수 없다."
+    },
+    {
+      "question": "`/* @__PURE__ */` 어노테이션의 역할은?",
+      "answer": "번들러(Rollup 등)의 트리 셰이킹(tree shaking) 최적화를 위해 해당 표현식이 부수 효과(side effect)가 없음을 표시한다. 사용되지 않는 코드를 빌드 산출물에서 제거할 수 있게 해준다."
+    },
+    {
+      "question": "BVH 데이터를 직렬화/역직렬화하는 방법과 용도는?",
+      "answer": "`MeshBVH.serialize(bvh)`로 BVH를 저장 가능한 형태로 변환하고, `MeshBVH.deserialize(data, geometry)`로 복원한다. BVH를 서버에서 미리 계산하여 전송하거나, 재빌드 없이 재사용하는 데 활용된다."
+    },
+    {
+      "question": "빌드 과정에서 템플릿 파일이 처리되는 방식은?",
+      "answer": "`rollup-templating.config.js`가 `*.template.js` 파일을 `*.generated.js`와 `*_indirect.generated.js` 두 가지 변형으로 생성한다. 이후 `rollup.config.js`가 `src/index.js`를 진입점으로 `build/index.umd.cjs`와 `build/index.module.js`로 번들링한다."
+    },
+    {
+      "question": "`VertexAttributeTexture`의 역할은?",
+      "answer": "Three.js의 `BufferAttribute`를 GPU에서 사용할 수 있는 `DataTexture`로 변환하는 래퍼 클래스다. Float, Int, UInt 타입을 지원하며, 버텍스 위치나 인덱스 데이터를 셰이더에 전달할 때 사용한다."
+    },
+    {
+      "question": "WebGL과 WebGPU 통합의 차이점은?",
+      "answer": "WebGL 통합은 `MeshBVHUniformStruct`, `VertexAttributeTexture`, `BVHShaderGLSL`을 통해 GLSL 셰이더에서 BVH를 순회한다. WebGPU 통합은 WGSL 셰이더 코드(`bvh_ray_functions.wgsl.js`, `distance_functions.wgsl.js` 등)를 별도로 제공한다."
+    },
+    {
+      "question": "모듈 수준 임시 변수의 재진입 안전성 문제란?",
+      "answer": "`_ray`, `_tempBox` 등의 모듈 수준 변수가 여러 메서드에서 공유되어, 재귀 호출이나 콜백 내에서 의도치 않게 값이 덮어써질 가능성이 있다. 이는 잘못된 쿼리 결과나 예측 불가한 동작으로 이어질 수 있는 잠재적 이슈다."
+    },
+    {
+      "question": "`buildTree()`의 재귀적 BVH 구축 과정은?",
+      "answer": "루트 노드 바운드 계산(`getBounds`) → `getOptimalSplit`으로 분할 축/위치 결정 → `partition`으로 프리미티브 재배열 → 재귀적으로 좌/우 서브트리 생성 → `populateBuffer`로 BVHNode 트리를 팩킹된 ArrayBuffer로 변환하는 순서로 진행된다."
+    },
+    {
+      "question": "`closestPointToPoint()`는 어떻게 최근접 점을 효율적으로 탐색하는가?",
+      "answer": "`shapecast` 기반으로 구현되며, `boundsTraverseOrder` 콜백을 사용하여 현재까지 발견된 최소 거리보다 가까운 노드를 우선으로 순회한다. 더 먼 노드는 조기에 가지치기(pruning)하여 불필요한 탐색을 줄인다."
+    },
+    {
+      "question": "three-mesh-bvh의 모듈 계층 구조는 어떻게 되는가?",
+      "answer": "`BVH`(추상) → `GeometryBVH` → `MeshBVH`/`LineBVH`/`PointsBVH`/`SkinnedMeshBVH` 순서의 계층 구조를 가진다. `ObjectBVH`는 `BVH`에서 직접 파생되는 별도 경로를 가지며, 라이브러리 전체에 순환 의존이 없다."
+    },
+    {
+      "question": "SAH 전략의 성능 트레이드오프는 무엇인가?",
+      "answer": "SAH는 가장 균형 잡힌 트리를 생성하여 쿼리 성능이 우수하지만, 빌드 시간이 CENTER나 AVERAGE보다 훨씬 오래 걸린다. 동적 씬에서 빈번한 BVH 재빌드가 필요한 경우에는 적합하지 않을 수 있다."
+    },
+    {
+      "question": "`boundsTraverseOrder` 콜백의 역할은?",
+      "answer": "shapecast 순회 시 좌/우 자식 노드 중 어느 쪽을 먼저 탐색할지 결정하는 콜백이다. 레이 원점에 가까운 노드를 먼저 탐색하도록 설정하면 조기 종료 가능성을 높여 성능을 향상시킬 수 있다."
+    },
+    {
+      "question": "`ObjectBVH`의 composite ID 비트 인코딩이란?",
+      "answer": "`objectId`와 `instanceId`를 하나의 비트 마스크 정수로 합쳐 단일 ID로 표현하는 방식이다. `InstancedMesh`에서 여러 인스턴스를 가진 오브젝트를 구별하기 위해 사용된다."
+    },
+    {
+      "question": "`.generated.js` 파일이 git에 포함된 것이 문제가 되는 이유는?",
+      "answer": "빌드 산출물인 생성 파일이 소스 트리에 포함되어 있어 코드 리뷰 시 혼란을 줄 수 있다. 실제 로직은 `.template.js`에 있지만 `.generated.js`도 함께 변경되어 PR에 불필요한 diff가 포함된다."
+    },
+    {
+      "question": "three-mesh-bvh에서 WebWorker를 통한 BVH 생성 흐름은?",
+      "answer": "`GenerateMeshBVHWorker`가 `postMessage`로 지오메트리 데이터를 워커에 전송하고, 워커 내부에서 `MeshBVH`를 생성한다. 완료 후 직렬화된 BVH 데이터를 메인 스레드로 반환하여 메인 스레드의 블로킹을 방지한다."
+    },
+    {
+      "question": "`SeparatingAxisBounds`의 역할은?",
+      "answer": "SAT 기반 교차 검사에서 특정 축에 대한 투영 범위를 계산하는 유틸리티 클래스다. `ExtendedTriangle`과 `OrientedBox`에서 교차 판별을 위한 축 투영 계산에 사용된다."
+    }
+  ]
+}

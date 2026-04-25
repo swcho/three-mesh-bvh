@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "question": "three-mesh-bvh의 example/ 모듈의 전체 구성은 어떻게 되는가?",
+      "answer": "HTML 파일 32개, JS 파일 48개, CSS 파일 1개, 텍스처(PNG) 4개로 구성되며 총 JS LOC는 약 14,350줄이다. 서브디렉토리로 src/, utils/, pathtracing/, debug/, textures/가 있다."
+    },
+    {
+      "question": "example/ 모듈의 주된 책임은 무엇인가?",
+      "answer": "three-mesh-bvh 라이브러리의 모든 주요 기능을 시연하는 인터랙티브 데모 모음이다. 각 데모는 독립적인 HTML+JS 쌍으로 구성되어 특정 BVH 활용 유스케이스를 보여준다."
+    },
+    {
+      "question": "모든 데모가 공통으로 따르는 초기화 구조는 무엇인가?",
+      "answer": "Three.js 및 three-mesh-bvh import, 프로토타입 확장(Mesh.prototype.raycast = acceleratedRaycast), 파라미터 객체 선언(GUI 바인딩용), init()으로 렌더러/씬/카메라/조명/GUI/Stats 셋업, 지오메트리 로드 후 BVH 생성, render() 또는 setAnimationLoop(render) 애니메이션 루프 순서로 진행된다."
+    },
+    {
+      "question": "acceleratedRaycast와 computeBoundsTree는 몇 개의 데모에서 사용되는가?",
+      "answer": "두 API 모두 15개 이상의 데모에서 사용되며 대표 데모는 raycast이다. 이는 라이브러리에서 가장 널리 사용되는 핵심 API임을 의미한다."
+    },
+    {
+      "question": "raycast 데모의 역할과 주요 API는 무엇인가?",
+      "answer": "다수의 레이를 메시에 캐스팅하는 기본 벤치마크 데모로 약 333 LOC이다. acceleratedRaycast, computeBoundsTree, BVHHelper를 주요 API로 사용한다."
+    },
+    {
+      "question": "shapecast 데모는 무엇을 시연하는가?",
+      "answer": "구(sphere)와 박스를 BVH에 대해 shapecast하는 방법을 시연하는 약 230 LOC 데모이다. acceleratedRaycast, computeBoundsTree, BVHHelper를 사용한다."
+    },
+    {
+      "question": "distancecast 데모는 무엇을 시연하며 특이점은 무엇인가?",
+      "answer": "두 메시 간의 최근접 거리와 점을 시각화하는 약 485 LOC 데모이다. 특이점으로 MarchingCubes가 등장하며, acceleratedRaycast, computeBoundsTree, BVHHelper를 사용한다."
+    },
+    {
+      "question": "pointCloudIntersection 데모의 특징과 사용 API는 무엇인가?",
+      "answer": "PLY 포인트 클라우드에 대한 레이캐스트를 시연하는 195 LOC 데모이다. PointsBVH, acceleratedRaycast, BVHHelper를 사용하며, PointsBVH는 이 데모에서만 사용된다."
+    },
+    {
+      "question": "LineBVH를 사용하는 데모는 무엇이며 어떤 기능을 보여주는가?",
+      "answer": "lineIntersection 데모(272 LOC)가 LineBVH를 사용하며 라인 지오메트리에 대한 레이캐스트를 시연한다. LineBVH는 이 하나의 데모에서만 사용된다."
+    },
+    {
+      "question": "skinnedMesh 데모의 역할과 refit이란 무엇인가?",
+      "answer": "스킨드 메시의 BVH 레이캐스트와 refit을 시연하는 342 LOC 데모이다. refit은 애니메이션으로 변형된 메시의 BVH를 재계산하는 과정이며, SkinnedMeshBVH, BVHHelper, getBVHExtremes를 사용한다."
+    },
+    {
+      "question": "batchedMesh 데모에서 사용하는 API 3가지는 무엇인가?",
+      "answer": "computeBatchedBoundsTree, disposeBatchedBoundsTree, acceleratedRaycast를 사용한다. BatchedMesh에 대한 레이캐스트를 시연하는 328 LOC 데모이며, computeBatchedBoundsTree는 이 데모에서만 사용된다."
+    },
+    {
+      "question": "sculpt 데모의 특징과 사용되는 상수 API는 무엇인가?",
+      "answer": "BVH 기반 메시 스컬핑 브러시 도구를 구현한 743 LOC 데모이다. CONTAINED, INTERSECTED, NOT_INTERSECTED 상수와 BVHHelper를 사용하여 브러시 범위 내 삼각형을 판별한다."
+    },
+    {
+      "question": "CONTAINED, INTERSECTED, NOT_INTERSECTED는 어떤 의미이며 어떤 데모에서 사용되는가?",
+      "answer": "BVH shapecast 시 삼각형이 쿼리 볼륨에 완전히 포함(CONTAINED), 부분 교차(INTERSECTED), 교차 없음(NOT_INTERSECTED) 상태를 나타내는 상수이다. sculpt, collectTriangles, clippedEdges, objectbvh_frustumCulling 등 5개 이상의 데모에서 사용된다."
+    },
+    {
+      "question": "clippedEdges 데모는 무엇을 시연하는가?",
+      "answer": "클리핑 평면으로 잘린 모델의 단면 에지를 표시하는 482 LOC 데모이다. MeshBVH, BVHHelper, CONTAINED를 사용한다."
+    },
+    {
+      "question": "voxelize 데모는 무엇을 시연하며 어떤 API를 사용하는가?",
+      "answer": "메시를 복셀로 변환하는 371 LOC 데모이다. MeshBVH와 GenerateMeshBVHWorker를 사용하며, WebWorker를 활용한 비동기 BVH 생성도 포함한다."
+    },
+    {
+      "question": "sdfGeneration 데모는 무엇이며 어떻게 동작하는가?",
+      "answer": "GPU 기반 SDF(Signed Distance Field)를 생성하고 레이마칭으로 시각화하는 372 LOC 데모이다. StaticGeometryGenerator와 GenerateMeshBVHWorker를 사용하며, 메시 표면으로부터의 거리 정보를 3D 텍스처에 저장한다."
+    },
+    {
+      "question": "inspector 데모의 역할은 무엇이며 어떤 BVH 분할 전략을 비교할 수 있는가?",
+      "answer": "BVH 옵션 인스펙터로 전략/깊이별 시각화와 벤치마크를 제공하는 482 LOC 데모이다. SAH, CENTER, AVERAGE 세 가지 분할 전략을 비교할 수 있으며, getBVHExtremes, estimateMemoryInBytes, BVHHelper를 사용한다."
+    },
+    {
+      "question": "SAH, CENTER, AVERAGE 분할 전략의 차이는 무엇인가?",
+      "answer": "SAH(Surface Area Heuristic)는 표면적 기반의 최적화 전략으로 레이캐스트 성능이 가장 좋지만 빌드 시간이 길다. CENTER는 AABB 중심을 기준으로 분할하고, AVERAGE는 삼각형 중심점의 평균을 기준으로 분할하며 두 방식은 빌드가 빠르지만 성능은 SAH보다 낮다."
+    },
+    {
+      "question": "characterMovement 데모의 물리 이동 알고리즘은 어떻게 동작하는가?",
+      "answer": "StaticGeometryGenerator로 환경 메시를 합치고 MeshBVH를 생성한다. 매 프레임 physicsSteps 횟수만큼 중력 적용 후 플레이어 캡슐(Line3)을 bvh.shapecast()로 환경과 교차 검사하고, 교차 시 삼각형 법선 방향으로 밀어내어 위치를 보정한다."
+    }
+  ]
+}

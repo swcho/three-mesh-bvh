@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "question": "three-mesh-bvh 라이브러리의 주요 목적은 무엇인가?",
+      "answer": "three.js 메시에 대한 레이캐스팅과 공간 쿼리를 가속하기 위한 BVH(Bounding Volume Hierarchy) 구현체다. 80,000 폴리곤 모델에서 500개 레이를 60fps로 캐스팅할 수 있으며, 레이캐스팅 외에도 shapecast, 거리 계산, 충돌 감지, GPU 패스 트레이싱을 지원한다."
+    },
+    {
+      "question": "BVH(Bounding Volume Hierarchy)란 무엇인가?",
+      "answer": "AABB(Axis-Aligned Bounding Box) 트리 구조로, 3D 공간을 계층적으로 분할하여 공간 쿼리를 빠르게 수행할 수 있게 해주는 자료구조다. 레이캐스팅, 충돌 감지 등의 연산을 선형 탐색 대신 트리 탐색으로 최적화한다."
+    },
+    {
+      "question": "three-mesh-bvh의 핵심 의존성과 배포 정보는?",
+      "answer": "three >= 0.159.0을 peer dependency로 가지며, npm 패키지 `three-mesh-bvh` (v0.9.9)로 배포된다. 빌드는 Rollup으로 UMD/ESM 번들을 생성하고, 테스트는 Vitest + jsdom을 사용한다."
+    },
+    {
+      "question": "three-mesh-bvh의 아키텍처에서 Template Method 패턴은 어떻게 활용되는가?",
+      "answer": "`BVH` 추상 클래스가 `writePrimitiveBounds()`, `getRootRanges()` 등을 추상 메서드로 선언하고, `GeometryBVH`, `MeshBVH`, `LineBVH`, `PointsBVH`, `ObjectBVH` 등의 서브클래스가 이를 구현한다. 이를 통해 다양한 프리미티브 타입에 대해 코드 중복을 최소화한다."
+    },
+    {
+      "question": "코드 생성(Preprocessing) 패턴이 three-mesh-bvh에서 어떻게 사용되는가?",
+      "answer": "`*.template.js` 파일을 rollup preprocess 플러그인으로 `*.generated.js`와 `*_indirect.generated.js`로 복제하여 direct/indirect 접근 분기를 컴파일 타임에 제거한다. 이를 통해 런타임 분기 오버헤드를 최소화하고 성능을 향상시킨다."
+    },
+    {
+      "question": "Packed ArrayBuffer 패턴이란 무엇이며 왜 사용하는가?",
+      "answer": "BVH 트리 노드를 `Float32Array`/`Uint32Array`로 연속 메모리에 팩킹하여 저장하는 방식이다. GC(Garbage Collection) 부담 없이 캐시 라인에 맞춘 연속 메모리 접근이 가능하여 대규모 지오메트리에서 메모리와 성능 모두 우수하다."
+    },
+    {
+      "question": "BVH 노드 하나의 크기와 구성은?",
+      "answer": "BVH 노드는 32 bytes로 구성되며, 6개의 float32 바운드 값(AABB의 min/max)과 uint32 offset/count, uint32 splitAxis로 이루어진다. `IS_LEAF`, `OFFSET`, `COUNT`, `LEFT_NODE`, `RIGHT_NODE` 등의 필드를 포함한다."
+    },
+    {
+      "question": "BVH 생성 시 사용할 수 있는 3가지 분할 전략은?",
+      "answer": "CENTER(중심 바운드의 가장 긴 축 중점으로 분할), AVERAGE(프리미티브 중심의 평균으로 분할), SAH(Surface Area Heuristic, 32-bin binned SAH로 최적 분할 탐색)이 있다. 기본값은 CENTER이며, SAH는 정확하지만 빌드 시간이 가장 오래 걸린다."
+    },
+    {
+      "question": "SAH(Surface Area Heuristic)란 무엇인가?",
+      "answer": "BVH 분할 비용을 표면적 기반으로 계산하는 최적 분할 전략이다. 32-bin binned SAH를 사용하여 가장 비용 효율적인 분할 축과 위치를 탐색한다. CENTER나 AVERAGE보다 빌드 시간이 오래 걸리지만 더 균형 잡힌 트리를 생성하여 쿼리 성능이 우수하다."
+    },
+    {
+      "question": "`geometry.computeBoundsTree()` 호출 후 BVH가 생성되는 흐름은?",
+      "answer": "`ExtensionUtilities`에서 `new MeshBVH(geometry, options)`를 생성하고, `GeometryBVH`가 `ensureIndex(geometry)`를 실행한다. 이후 `buildPackedTree()` → `buildTree()` → 분할 전략 적용 → 재귀 분할 → `populateBuffer()`로 ArrayBuffer에 팩킹되어 `geometry.boundsTree`에 저장된다."
+    },
+    {
+      "question": "Shapecast란 무엇이며 어떻게 동작하는가?",
+      "answer": "임의의 형상(구, 박스 등)에 대한 BVH 쿼리 방식으로, `intersectsBounds`와 `intersectsTriangle` 콜백을 받아 사용자 정의 쿼리를 지원한다. 내부 노드에서 `intersectsBoundsFunc`를 호출하고, 리프 노드에서 `intersectsRangeFunc`를 실행하며, `CONTAINED` 반환 시 하위 전체를 즉시 반환하는 최적화 경로를 포함한다."
+    },
+    {
+      "question": "BVHcast란 무엇인가?",
+      "answer": "두 BVH 간의 교차 검사를 수행하는 연산이다. 두 BVH를 동시에 순회하며 교차 가능성이 있는 노드 쌍을 탐색하고 교차하는 프리미티브 쌍을 반환한다."
+    },
+    {
+      "question": "`MeshBVH`의 주요 메서드들은 무엇인가?",
+      "answer": "`serialize()`/`deserialize()`로 직렬화/역직렬화, `raycast()`/`raycastFirst()`로 레이캐스팅, `closestPointToPoint()`/`closestPointToGeometry()`로 최근접 점 계산, `intersectsSphere()`/`intersectsBox()`/`intersectsGeometry()`로 교차 검사, `refit()`으로 동적 갱신을 지원한다."
+    },
+    {
+      "question": "`refit()`은 언제, 어떻게 사용하는가?",
+      "answer": "메시의 프리미티브가 변형된 후 BVH를 전체 재빌드하지 않고 바운드만 갱신할 때 사용한다. 리프 노드부터 상향으로 바운드를 재계산하는 방식으로, 전체 재빌드보다 빠르게 동적 업데이트를 처리한다."
+    },
+    {
+      "question": "Indirect 인덱싱 모드란 무엇인가?",
+      "answer": "원본 지오메트리 인덱스를 수정하지 않고 별도의 간접 인덱스 배열로 프리미티브를 매핑하는 방식이다. 원본 인덱스를 보존해야 하는 경우에 유용하지만, 추가 간접 버퍼 메모리가 필요하다."
+    },
+    {
+      "question": "`ObjectBVH`는 `MeshBVH`와 어떻게 다른가?",
+      "answer": "`ObjectBVH`는 씬 오브젝트 계층(`Mesh`, `InstancedMesh` 등)에 대한 BVH로, 오브젝트 레벨 레이캐스트와 frustum culling 등을 지원한다. composite ID(`objectId` + `instanceId` 비트 마스크)로 여러 인스턴스를 구별하며, `BVH` 추상 클래스에서 직접 파생된다."
+    },
+    {
+      "question": "GPU 패스 트레이싱을 위해 CPU BVH 데이터를 GPU로 전송하는 흐름은?",
+      "answer": "`MeshBVHUniformStruct.updateFrom(bvh)` 호출 시 `bvhToTextures()`가 BVH 노드를 `R32G32B32A32F` 텍스처로 변환한다. bounds는 Float32 텍스처, contents는 Uint32 텍스처로 분리되며, position과 index도 `DataTexture`로 변환되어 GLSL 셰이더에 uniform으로 전달된다."
+    },
+    {
+      "question": "`ExtendedTriangle`이란 무엇인가?",
+      "answer": "Three.js의 `Triangle`을 확장한 클래스로, SAT(Separating Axis Theorem) 기반의 삼각형-삼각형, 삼각형-OBB 교차 검사 기능을 제공한다. 퇴화(degenerate) 삼각형 처리도 포함한다."
+    },
+    {
+      "question": "OBB(Oriented Bounding Box)와 SAT(Separating Axis Theorem)의 관계는?",
+      "answer": "OBB는 회전된 바운딩 박스로, AABB와 달리 임의의 방향을 가질 수 있다. SAT는 두 볼록 다면체 사이에 분리 축이 존재하면 교차하지 않는다는 원리로, `OrientedBox`에서 OBB 간 교차 검사에 사용된다."
+    },
+    {
+      "question": "`GenerateMeshBVHWorker`와 `ParallelMeshBVHWorker`의 차이는?",
+      "answer": "`GenerateMeshBVHWorker`는 단일 WebWorker에서 BVH를 비동기적으로 생성한다. `ParallelMeshBVHWorker`는 `SharedArrayBuffer` 기반으로 여러 워커에서 BVH의 서로 다른 범위를 동시에 구축하여 더 빠른 병렬 처리를 지원한다."
+    }
+  ]
+}

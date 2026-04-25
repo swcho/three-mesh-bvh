@@ -1,0 +1,21 @@
+: 1772786487:0;flash-man file-v2
+: 1772791540:0;npm run start
+: 1772791549:0;npm install
+: 1772791576:0;npm run start
+: 1772791622:0;npm install
+: 1772791624:0;npm run start
+: 1772791688:0;ll
+: 1772791692:0;ll -al
+: 1772791720:0;rm -rf ./node_modules/vite
+: 1772791730:0;rm -rf ./node_modules/.vite
+: 1772791731:0;rm -rf ./node_modules/.vite-temp
+: 1772791735:0;npm install
+: 1772791741:0;npm run start
+: 1772792219:0;rm -rf node_modules
+: 1772792226:0;npm install
+: 1772792259:0;npm run start
+: 1772792312:0;npm run build
+: 1772792320:0;npm run build-examples
+: 1773041793:0;flash-man file-v2
+: 1777138726:0;git remote -vv
+: 1777138733:0;git checkout -B ex

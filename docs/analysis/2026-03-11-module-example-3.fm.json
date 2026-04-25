@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "question": "coi-serviceworker.js의 역할은 무엇인가?",
+      "answer": "Cross-Origin Isolation을 위한 서비스 워커로 SharedArrayBuffer 지원을 활성화한다. SharedArrayBuffer는 멀티스레드 환경(WebWorker 간 메모리 공유)에서 필요하며, 이를 통해 ParallelMeshBVHWorker 등의 병렬 처리 기능을 사용할 수 있다."
+    },
+    {
+      "question": "example/ 모듈의 상태 관리 방식은 어떻게 되는가?",
+      "answer": "각 데모가 독립적인 모듈 수준 전역 변수로 renderer, scene, camera, mesh 등의 상태를 관리한다. lil-gui를 통해 params 객체의 값을 실시간으로 조작하며, 클린업 로직 없이 페이지 단위 생명주기를 따른다."
+    },
+    {
+      "question": "example/ 모듈에서 Three.js 프로토타입 수정의 사이드 이펙트는 무엇인가?",
+      "answer": "대부분의 데모에서 Mesh.prototype.raycast = acceleratedRaycast 형태로 전역 프로토타입을 변경한다. 이는 같은 페이지에서 실행되는 모든 Three.js 메시의 레이캐스트 동작을 변경하는 전역 사이드 이펙트이다."
+    },
+    {
+      "question": "example/ 모듈에서 외부 리소스를 로드하는 방식의 문제점은 무엇인가?",
+      "answer": "GLTF, PLY, HDR 등의 3D 에셋을 GitHub raw URL에서 하드코딩하여 다운로드한다. URL이 여러 파일에 분산되어 있어 URL 변경 시 다수의 파일을 수정해야 하며, 상수 파일로 중앙화하는 것이 개선책으로 제안된다."
+    },
+    {
+      "question": "example/ 모듈의 테스트 전략과 한계는 무엇인가?",
+      "answer": "example 디렉토리 자체에 유닛 테스트는 없으며 데모들이 사실상 수동 통합 테스트 역할을 한다. test/ 디렉토리의 테스트가 라이브러리 API를 간접적으로 검증하고, devDependencies에 puppeteer가 있으나 현재 자동화된 시각적 테스트는 구현되지 않았다."
+    },
+    {
+      "question": "example/ 모듈에서 테스트되지 않은 영역 4가지는 무엇인가?",
+      "answer": "데모의 GUI 인터랙션 흐름, 외부 모델 로드 실패 시 동작, 다양한 브라우저/기기에서의 렌더링 결과, WebGPU 데모의 브라우저 호환성이 자동화된 테스트로 검증되지 않는다."
+    },
+    {
+      "question": "example/ 모듈에서 LOC가 가장 큰 파일 상위 4개와 그 이유는 무엇인가?",
+      "answer": "cpuPathTracing.js(1,078 LOC, 전체 패스 트레이서 구현), sculpt.js(743 LOC, 브러시 도구+vertex displacement+법선 재계산), edgeUtils.js(607 LOC, 에지 추출+클리핑+삼각형 분할), objectbvh_characterMovement.js(506 LOC, 물리 이동+ObjectBVH+MeshBVH 조합)이다."
+    },
+    {
+      "question": "example/ 모듈의 반복되는 중복 코드 문제 3가지는 무엇인가?",
+      "answer": "거의 모든 데모에서 동일한 초기화 보일러플레이트가 반복되고, init() 내 렌더러/씬/카메라/조명/Stats/GUI 셋업이 중복된다. 또한 characterMovement.js와 objectbvh_characterMovement.js에서 캡슐 충돌과 밀어내기 로직이 유사하게 중복 구현되어 있다."
+    },
+    {
+      "question": "example/ 모듈의 코드 개선 제안 3가지는 무엇인가?",
+      "answer": "렌더러/씬/카메라 셋업과 프로토타입 확장을 utils/demoSetup.js로 추출하면 각 데모를 20-40 LOC 줄일 수 있다. 외부 에셋 URL을 상수 파일로 중앙화하면 일괄 수정이 가능하다. 라이브러리 import 경로를 상대경로('../..') 대신 'three-mesh-bvh'로 통일하면 Vite resolve 설정에 의존하지 않아도 된다."
+    },
+    {
+      "question": "ExtendedTriangle은 어떤 데모에서 사용되며 그 역할은 무엇인가?",
+      "answer": "triangleIntersect 데모(272 LOC)에서만 사용되며 두 삼각형 간의 교차를 시각화한다. ExtendedTriangle은 삼각형 간 교차 검사 등 확장된 기하 연산을 지원하는 클래스이다."
+    },
+    {
+      "question": "getBVHExtremes와 estimateMemoryInBytes는 어떤 용도로 사용되는가?",
+      "answer": "getBVHExtremes는 BVH의 최소/최대 깊이나 삼각형 수 등 극단값을 반환하며 inspector와 skinnedMesh 2개의 데모에서 사용된다. estimateMemoryInBytes는 BVH가 차지하는 메모리 크기를 추정하며 inspector 데모에서만 사용된다."
+    },
+    {
+      "question": "selection 데모는 무엇을 시연하며 어떤 API를 사용하는가?",
+      "answer": "라소(자유 곡선)와 박스 선택으로 삼각형을 선택하는 306 LOC 데모이다. MeshBVH, BVHHelper와 함께 src/의 LassoSelection, BoxSelection, computeSelectedTriangles를 사용한다."
+    },
+    {
+      "question": "collectTriangles 데모와 sculpt 데모의 차이점은 무엇인가?",
+      "answer": "collectTriangles(329 LOC)는 브러시로 삼각형에 페인팅(색상 지정)하는 것을 시연하고, sculpt(743 LOC)는 브러시로 실제 메시의 vertex를 이동시켜 형태를 변형하는 스컬핑을 시연한다. 두 데모 모두 CONTAINED, INTERSECTED, NOT_INTERSECTED 상수를 사용한다."
+    },
+    {
+      "question": "example/ 모듈이 사용하는 외부 의존성은 무엇인가?",
+      "answer": "three(모든 데모), three/examples/jsm/*(OrbitControls, GLTFLoader, GUI, Stats, BufferGeometryUtils 등), stats.js(FPS 카운터), simplex-noise(distancecast 지형 생성), three/webgpu(WebGPU 데모)가 외부 의존성이다."
+    },
+    {
+      "question": "edgeIntersect 데모는 무엇을 시연하며 SAH를 사용하는 이유는 무엇인가?",
+      "answer": "두 메시 간의 교차 에지를 검출하는 230 LOC 데모이다. SAH(Surface Area Heuristic) 전략으로 고성능 BVH를 구성하여 교차 에지 검출의 정확도와 성능을 높이며, acceleratedRaycast, computeBoundsTree, SAH를 주요 API로 사용한다."
+    },
+    {
+      "question": "physics 데모는 무엇을 시연하며 characterMovement 데모와 공통점은 무엇인가?",
+      "answer": "구체의 물리 시뮬레이션(바운스, 충돌)을 구현한 502 LOC 데모이다. characterMovement와 마찬가지로 StaticGeometryGenerator로 환경을 합치고 MeshBVH와 BVHHelper를 사용하며, shapecast 기반 충돌 감지 패턴을 공유한다."
+    },
+    {
+      "question": "objectbvh_skinnedMeshes 데모는 무엇을 시연하는가?",
+      "answer": "스킨드 메시(애니메이션 캐릭터)와 ObjectBVH를 조합하여 사용하는 방법을 시연하는 197 LOC 데모이다. ObjectBVH와 BVHHelper를 사용하며, ObjectBVH 카테고리 중 가장 작은 데모이다."
+    },
+    {
+      "question": "3dtex_repro 데모와 randomSampleDebug 데모의 역할은 무엇인가?",
+      "answer": "3dtex_repro(375 LOC)는 3D 텍스처 재현(repro) 테스트로 MeshBVH와 MeshBVHUniformStruct를 사용한다. randomSampleDebug(167 LOC)는 랜덤 샘플링 디버그 시각화 도구로 MeshBVH만 사용하며, 두 데모 모두 기타 카테고리에 속한다."
+    },
+    {
+      "question": "example/ 모듈의 데모 학습 경로는 어떻게 설계되어 있는가?",
+      "answer": "점진적 복잡도로 학습 경로가 설계되어 있다. raycast(기본 레이캐스팅) → shapecast(공간 쿼리) → sculpt(도구 응용) → characterMovement(게임 물리) → cpuPathTracing(고급 렌더링) 순서로 난이도가 증가한다."
+    }
+  ]
+}
